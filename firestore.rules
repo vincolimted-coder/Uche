@@ -1,0 +1,368 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isEmailVerified() && request.auth.token.email == 'ucheokocha11@gmail.com';
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        isBootstrappedOwner() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidNullablePrice(val) {
+      return val == null || (
+        (val is int || val is float) &&
+        val > 0 &&
+        val <= 50000000
+      );
+    }
+
+    function isValidNullableSubtotal(val) {
+      return val == null || (
+        (val is int || val is float) &&
+        val >= 0 &&
+        val <= 500000000
+      );
+    }
+
+    function isValidDiscountPair(regularVal, discountVal) {
+      return discountVal == null || (
+        regularVal != null &&
+        discountVal < regularVal
+      );
+    }
+
+    function isValidImageUrl(url) {
+      return url is string &&
+      url.size() >= 5 &&
+      url.size() <= 250000 &&
+      (
+        url.matches('^https://.*') ||
+        url.matches('^/assets/.*') ||
+        url.matches('^data:image/(jpeg|webp|png);base64,.*')
+      );
+    }
+
+    function isValidCatalogOverride(data, productId) {
+      return data.keys().hasAll([
+        'productId',
+        'gender',
+        'readyMadeRegularNGN',
+        'readyMadeDiscountNGN',
+        'bespokeRegularNGN',
+        'bespokeDiscountNGN',
+        'updatedByUid',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'productId',
+        'gender',
+        'readyMadeRegularNGN',
+        'readyMadeDiscountNGN',
+        'bespokeRegularNGN',
+        'bespokeDiscountNGN',
+        'updatedByUid',
+        'updatedAt'
+      ]) &&
+      data.productId is string &&
+      data.productId.size() >= 2 &&
+      data.productId.size() <= 80 &&
+      data.productId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.productId == productId &&
+      data.gender is string &&
+      data.gender in ['men', 'women'] &&
+      isValidNullablePrice(data.readyMadeRegularNGN) &&
+      isValidNullablePrice(data.readyMadeDiscountNGN) &&
+      isValidNullablePrice(data.bespokeRegularNGN) &&
+      isValidNullablePrice(data.bespokeDiscountNGN) &&
+      isValidDiscountPair(data.readyMadeRegularNGN, data.readyMadeDiscountNGN) &&
+      isValidDiscountPair(data.bespokeRegularNGN, data.bespokeDiscountNGN) &&
+      data.updatedByUid is string &&
+      data.updatedByUid.size() >= 1 &&
+      data.updatedByUid.size() <= 128 &&
+      data.updatedByUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.updatedByUid == request.auth.uid &&
+      data.updatedAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidCustomProduct(data, productId) {
+      return data.keys().hasAll([
+        'productId',
+        'name',
+        'gender',
+        'silhouette',
+        'leatherFinish',
+        'description',
+        'imageUrl',
+        'availableSizes',
+        'isNewArrival',
+        'supportsBespoke',
+        'readyMadeRegularNGN',
+        'readyMadeDiscountNGN',
+        'bespokeRegularNGN',
+        'bespokeDiscountNGN',
+        'createdByUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'productId',
+        'name',
+        'gender',
+        'silhouette',
+        'leatherFinish',
+        'description',
+        'imageUrl',
+        'availableSizes',
+        'isNewArrival',
+        'supportsBespoke',
+        'readyMadeRegularNGN',
+        'readyMadeDiscountNGN',
+        'bespokeRegularNGN',
+        'bespokeDiscountNGN',
+        'createdByUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.productId is string &&
+      data.productId.size() >= 2 &&
+      data.productId.size() <= 80 &&
+      data.productId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.productId == productId &&
+      data.name is string &&
+      data.name.size() >= 2 &&
+      data.name.size() <= 100 &&
+      data.gender is string &&
+      data.gender in ['men', 'women'] &&
+      data.silhouette is string &&
+      data.silhouette in ['palm-slippers', 'slides', 'sandals', 'loafers', 'oxfords'] &&
+      data.leatherFinish is string &&
+      data.leatherFinish.size() >= 2 &&
+      data.leatherFinish.size() <= 120 &&
+      data.description is string &&
+      data.description.size() >= 2 &&
+      data.description.size() <= 600 &&
+      isValidImageUrl(data.imageUrl) &&
+      data.availableSizes is list &&
+      data.availableSizes.size() >= 1 &&
+      data.availableSizes.size() <= 15 &&
+      data.availableSizes[0] is int &&
+      data.isNewArrival is bool &&
+      data.supportsBespoke is bool &&
+      isValidNullablePrice(data.readyMadeRegularNGN) &&
+      isValidNullablePrice(data.readyMadeDiscountNGN) &&
+      isValidNullablePrice(data.bespokeRegularNGN) &&
+      isValidNullablePrice(data.bespokeDiscountNGN) &&
+      isValidDiscountPair(data.readyMadeRegularNGN, data.readyMadeDiscountNGN) &&
+      isValidDiscountPair(data.bespokeRegularNGN, data.bespokeDiscountNGN) &&
+      data.createdByUid is string &&
+      data.createdByUid.size() >= 1 &&
+      data.createdByUid.size() <= 128 &&
+      data.createdByUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+      data.uid is string &&
+      data.uid.size() >= 1 &&
+      data.uid.size() <= 128 &&
+      data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.uid == adminUid &&
+      data.email is string &&
+      data.email.size() >= 3 &&
+      data.email.size() <= 254 &&
+      data.role is string &&
+      data.role in ['owner', 'manager'] &&
+      data.createdAt is timestamp &&
+      data.createdAt == request.time;
+    }
+
+    function isValidCustomerOrder(data, orderId) {
+      return data.keys().hasAll([
+        'orderId',
+        'customerName',
+        'phone',
+        'email',
+        'locationNote',
+        'address',
+        'items',
+        'itemCount',
+        'subtotalNGN',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'orderId',
+        'customerName',
+        'phone',
+        'email',
+        'locationNote',
+        'address',
+        'items',
+        'itemCount',
+        'subtotalNGN',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.orderId is string &&
+      data.orderId.size() >= 2 &&
+      data.orderId.size() <= 80 &&
+      data.orderId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.orderId == orderId &&
+      data.customerName is string &&
+      data.customerName.size() >= 2 &&
+      data.customerName.size() <= 120 &&
+      data.phone is string &&
+      data.phone.size() >= 5 &&
+      data.phone.size() <= 40 &&
+      data.email is string &&
+      data.email.size() <= 254 &&
+      data.locationNote is string &&
+      data.locationNote.size() >= 2 &&
+      data.locationNote.size() <= 150 &&
+      data.address is string &&
+      data.address.size() >= 2 &&
+      data.address.size() <= 400 &&
+      data.items is list &&
+      data.items.size() >= 1 &&
+      data.items.size() <= 25 &&
+      data.items[0] is map &&
+      data.itemCount is int &&
+      data.itemCount >= 1 &&
+      data.itemCount <= 100 &&
+      isValidNullableSubtotal(data.subtotalNGN) &&
+      data.status is string &&
+      data.status in ['new', 'confirmed', 'in-production', 'completed', 'cancelled'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    // Startup connectivity check path
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Live storefront prices & category overrides for built-in catalog items
+    match /catalogOverrides/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(productId) && isValidCatalogOverride(incoming(), productId);
+      allow update: if isAdmin() &&
+        isValidId(productId) &&
+        isValidCatalogOverride(incoming(), productId) &&
+        incoming().productId == existing().productId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'gender',
+          'readyMadeRegularNGN',
+          'readyMadeDiscountNGN',
+          'bespokeRegularNGN',
+          'bespokeDiscountNGN',
+          'updatedByUid',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Admin-created new footwear products
+    match /customProducts/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() &&
+        isValidId(productId) &&
+        isValidCustomProduct(incoming(), productId) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(productId) &&
+        isValidCustomProduct(incoming(), productId) &&
+        incoming().productId == existing().productId &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'gender',
+          'silhouette',
+          'leatherFinish',
+          'description',
+          'imageUrl',
+          'availableSizes',
+          'isNewArrival',
+          'supportsBespoke',
+          'readyMadeRegularNGN',
+          'readyMadeDiscountNGN',
+          'bespokeRegularNGN',
+          'bespokeDiscountNGN',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Customer orders submitted at checkout (PII isolated to verified admins only)
+    match /orders/{orderId} {
+      allow get: if isAdmin() && isValidId(orderId);
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId) &&
+        isValidCustomerOrder(incoming(), orderId) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(orderId) &&
+        isValidCustomerOrder(incoming(), orderId) &&
+        incoming().orderId == existing().orderId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Administrator directory (PII isolated)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminUid) && isValidAdminUser(incoming(), adminUid);
+      allow update: if isAdmin() &&
+        isValidId(adminUid) &&
+        isValidAdminUser(incoming(), adminUid) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "entities": {
+    "CatalogOverride": {
+      "title": "CatalogOverride",
+      "description": "Live product pricing and category assignment for a BELLA FOOTWEARS item.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "description": "Catalog product identifier matching the document ID.",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "gender": {
+          "type": "string",
+          "description": "Assigned storefront collection gender.",
+          "enum": ["men", "women"]
+        },
+        "readyMadeRegularNGN": {
+          "type": "number",
+          "description": "Ready-made regular price in Naira (null if unset)."
+        },
+        "readyMadeDiscountNGN": {
+          "type": "number",
+          "description": "Ready-made discounted offer price in Naira (null if no discount)."
+        },
+        "bespokeRegularNGN": {
+          "type": "number",
+          "description": "Bespoke custom-made regular price in Naira (null if unset)."
+        },
+        "bespokeDiscountNGN": {
+          "type": "number",
+          "description": "Bespoke custom-made discounted offer price in Naira (null if no discount)."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the verified admin who last saved this price record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the price record was last updated."
+        }
+      },
+      "required": [
+        "productId",
+        "gender",
+        "readyMadeRegularNGN",
+        "readyMadeDiscountNGN",
+        "bespokeRegularNGN",
+        "bespokeDiscountNGN",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "CustomProduct": {
+      "title": "CustomProduct",
+      "description": "New footwear product created and priced by the store admin in Firestore.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "description": "Product identifier matching the document ID.",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Product display name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "gender": {
+          "type": "string",
+          "description": "Assigned storefront collection gender.",
+          "enum": ["men", "women"]
+        },
+        "silhouette": {
+          "type": "string",
+          "description": "Footwear silhouette category.",
+          "enum": ["palm-slippers", "slides", "sandals", "loafers", "oxfords"]
+        },
+        "leatherFinish": {
+          "type": "string",
+          "description": "Material or colour finish.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Product description.",
+          "minLength": 2,
+          "maxLength": 600
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "HTTPS URL or compressed image data URI.",
+          "minLength": 5,
+          "maxLength": 250000
+        },
+        "availableSizes": {
+          "type": "array",
+          "description": "EU shoe sizes available for this product (1 to 15 items)."
+        },
+        "isNewArrival": {
+          "type": "boolean",
+          "description": "Whether the product appears in New Arrivals."
+        },
+        "supportsBespoke": {
+          "type": "boolean",
+          "description": "Whether bespoke custom-fit ordering is enabled."
+        },
+        "readyMadeRegularNGN": {
+          "type": "number",
+          "description": "Ready-made regular price in Naira (null if unset)."
+        },
+        "readyMadeDiscountNGN": {
+          "type": "number",
+          "description": "Ready-made discounted offer price in Naira (null if no discount)."
+        },
+        "bespokeRegularNGN": {
+          "type": "number",
+          "description": "Bespoke regular price in Naira (null if unset)."
+        },
+        "bespokeDiscountNGN": {
+          "type": "number",
+          "description": "Bespoke discounted price in Naira (null if no discount)."
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who created this product.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the product was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the product was last updated."
+        }
+      },
+      "required": [
+        "productId",
+        "name",
+        "gender",
+        "silhouette",
+        "leatherFinish",
+        "description",
+        "imageUrl",
+        "availableSizes",
+        "isNewArrival",
+        "supportsBespoke",
+        "readyMadeRegularNGN",
+        "readyMadeDiscountNGN",
+        "bespokeRegularNGN",
+        "bespokeDiscountNGN",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized store administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified administrator email address.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "description": "Administrator role.",
+          "enum": ["owner", "manager"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admin record was created."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "CustomerOrder": {
+      "title": "CustomerOrder",
+      "description": "Storefront order request submitted by a shopper for BELLA FOOTWEARS to review and fulfill.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "description": "Order reference matching the document ID (e.g. BF-123456).",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer full name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Customer phone or WhatsApp number.",
+          "minLength": 5,
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional customer email address (empty string if omitted).",
+          "minLength": 0,
+          "maxLength": 254
+        },
+        "locationNote": {
+          "type": "string",
+          "description": "Customer city and state.",
+          "minLength": 2,
+          "maxLength": 150
+        },
+        "address": {
+          "type": "string",
+          "description": "Delivery street address and landmark.",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "items": {
+          "type": "array",
+          "description": "Ordered footwear items (1 to 25 items)."
+        },
+        "itemCount": {
+          "type": "number",
+          "description": "Total number of pairs in the order (1 to 100)."
+        },
+        "subtotalNGN": {
+          "type": "number",
+          "description": "Subtotal in Nigerian Naira for priced items, or null if all items are price on inquiry."
+        },
+        "status": {
+          "type": "string",
+          "description": "Order fulfillment status.",
+          "enum": ["new", "confirmed", "in-production", "completed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the customer placed the order."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the order status was last updated."
+        }
+      },
+      "required": [
+        "orderId",
+        "customerName",
+        "phone",
+        "email",
+        "locationNote",
+        "address",
+        "items",
+        "itemCount",
+        "subtotalNGN",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/catalogOverrides/{productId}": {
+      "schema": {
+        "$ref": "#/entities/CatalogOverride"
+      },
+      "description": "Publicly readable live product prices and category assignments writable only by verified store admins."
+    },
+    "/customProducts/{productId}": {
+      "schema": {
+        "$ref": "#/entities/CustomProduct"
+      },
+      "description": "Admin-created products with attached photos, details, and prices, publicly readable and admin-writable."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Authorized admin accounts with private PII isolation."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/CustomerOrder"
+      },
+      "description": "Customer order requests created at checkout; strictly readable, updatable, and deletable only by verified store admins."
+    }
+  }
+}

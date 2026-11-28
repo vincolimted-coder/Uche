@@ -1,0 +1,8 @@
+{
+  "name": "BELLA FOOTWEARS — BESPOKE",
+  "description": "BELLA FOOTWEARS — Nigerian bespoke and ready-made luxury footwear store featuring handcrafted leather loafers and oxfords with nationwide delivery across Nigeria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
